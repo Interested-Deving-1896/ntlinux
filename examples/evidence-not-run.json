@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "target_id": "libernt",
+  "result": "not_run",
+  "source": {
+    "repository": "https://github.com/Interested-Deving-1896/LiberNT",
+    "revision": "46f8b852481bba886f302cb98bf74de98379e6",
+    "artifact_sha256": null
+  },
+  "guest": {
+    "architecture": "amd64",
+    "image_format": "iso",
+    "firmware": "unknown"
+  },
+  "host": {
+    "architecture": "unknown",
+    "incus_version": "not-probed",
+    "qemu_version": "not-probed"
+  },
+  "tests": [],
+  "captured_at": "2026-12-06T00:00:00Z",
+  "limitations": [
+    "No disposable Incus/QEMU guest boot test has been run."
+  ]
+}

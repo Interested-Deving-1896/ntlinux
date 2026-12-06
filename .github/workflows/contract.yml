@@ -1,0 +1,33 @@
+name: ntlinux contract
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download tested source snapshot
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://api.github.com/repos/${REPOSITORY}/tarball/${REF_NAME}" \
+            | tar -xz --strip-components=1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate target contract
+        run: python3 cli/ntlinux.py validate
+      - name: Validate example evidence
+        run: python3 cli/ntlinux.py validate-evidence examples/evidence-not-run.json
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
