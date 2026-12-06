@@ -67,3 +67,8 @@ design before implementation.
 
 No credentials, privileged host operations, image publishing, or automatic guest
 downloads are performed by this initial CLI.
+
+
+## Shared overlay model
+
+NTLinux uses a common base contract with isolated Windows, ReactOS, and LiberNT overlays. The shared layer owns provenance, patch ordering, validation, and evidence conventions; it does not combine kernels or imply binary/driver compatibility. See [the Shared Overlay Engine contract](docs/shared-overlay-engine.md) and [the overlay manifest](overlays/manifest.json).
