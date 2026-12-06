@@ -1,9 +1,8 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from ntlinux import ManifestError, load_manifest, validate_manifest
+from cli.ntlinux import ManifestError, load_manifest, validate_manifest
 
 
 class ManifestTests(unittest.TestCase):
