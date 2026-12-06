@@ -25,11 +25,14 @@ python3 cli/ntlinux.py show libernt
 python3 -m unittest discover -s tests -v
 ```
 
-The contract records source provenance, immutable revision slots, licensing and
+The contract records source provenance, immutable revisions, licensing and
 redistribution policy, candidate architectures, image formats, firmware choices,
-and validation state. A null revision means that no immutable source revision
-has yet been pinned. Candidate architectures and firmware are inventory data,
-not claims of Incus/QEMU support.
+and validation state. ReactOS and the current Interested-Deving-1896/LiberNT
+fork source are pinned to exact commits; the LiberNT fork is eight commits ahead
+of upstream at the time of this snapshot. A source pin is not a built or tested
+guest image. A null revision means no immutable source revision has yet been
+pinned. Candidate architectures and firmware are inventory data, not claims of
+Incus/QEMU support.
 
 ## Validation boundary
 
