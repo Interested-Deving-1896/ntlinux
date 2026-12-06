@@ -27,5 +27,7 @@ jobs:
           python-version: "3.x"
       - name: Validate target contract
         run: python3 cli/ntlinux.py validate
+      - name: Validate example evidence
+        run: python3 cli/ntlinux.py validate-evidence examples/evidence-not-run.json
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
