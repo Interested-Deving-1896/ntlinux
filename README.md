@@ -22,6 +22,7 @@ read-only CLI:
 python3 cli/ntlinux.py validate
 python3 cli/ntlinux.py list
 python3 cli/ntlinux.py show libernt
+python3 cli/ntlinux.py validate-evidence examples/evidence-not-run.json
 python3 -m unittest discover -s tests -v
 ```
 
