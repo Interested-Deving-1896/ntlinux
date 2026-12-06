@@ -18,7 +18,7 @@
       "image_formats": ["iso", "qcow2", "raw"],
       "firmware": ["uefi", "bios"],
       "status": "existing_external_target",
-      "validation": "not_run_by_ntlinux"
+      "validation": "not_run"
     },
     {
       "id": "reactos",
