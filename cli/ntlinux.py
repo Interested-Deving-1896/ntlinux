@@ -56,14 +56,14 @@ def validate_manifest(data: Any) -> None:
         if missing:
             raise ManifestError(f"{prefix} missing fields: {', '.join(sorted(missing))}")
         target_id = target["id"]
-        if target_id not in ALLOWED_IDS:
+        if not isinstance(target_id, str) or target_id not in ALLOWED_IDS:
             raise ManifestError(f"{prefix}.id is not a supported stable target ID")
         if target_id in seen:
             raise ManifestError(f"duplicate target ID: {target_id}")
         seen.add(target_id)
         if not isinstance(target["name"], str) or not target["name"].strip():
             raise ManifestError(f"{prefix}.name must be a non-empty string")
-        if target["status"] not in ALLOWED_STATUSES:
+        if not isinstance(target["status"], str) or target["status"] not in ALLOWED_STATUSES:
             raise ManifestError(f"{prefix}.status is not recognized")
         if target["validation"] != "not_run" and target["status"] != "validated":
             raise ManifestError(f"{prefix}: validation evidence cannot be implied by status")
@@ -95,10 +95,10 @@ def validate_evidence(data: Any) -> None:
         raise ManifestError(f"evidence missing fields: {', '.join(sorted(missing))}")
     if data["schema_version"] != 1:
         raise ManifestError("evidence schema_version must be 1")
-    if data["target_id"] not in ALLOWED_IDS:
+    if not isinstance(data["target_id"], str) or data["target_id"] not in ALLOWED_IDS:
         raise ManifestError("evidence target_id is not a supported stable ID")
     result = data["result"]
-    if result not in EVIDENCE_RESULTS:
+    if not isinstance(result, str) or result not in EVIDENCE_RESULTS:
         raise ManifestError("evidence result is not recognized")
 
     source = data["source"]
@@ -129,7 +129,7 @@ def validate_evidence(data: Any) -> None:
     for index, test in enumerate(tests):
         if not isinstance(test, dict) or not isinstance(test.get("name"), str) or not test["name"].strip():
             raise ManifestError(f"evidence tests[{index}] must have a name")
-        if test.get("status") not in EVIDENCE_TEST_RESULTS:
+        if not isinstance(test.get("status"), str) or test["status"] not in EVIDENCE_TEST_RESULTS:
             raise ManifestError(f"evidence tests[{index}] has an invalid status")
 
     limitations = data["limitations"]
