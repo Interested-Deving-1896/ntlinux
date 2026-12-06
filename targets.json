@@ -35,10 +35,10 @@
       "name": "ReactOS",
       "source": {
         "repository": "https://github.com/reactos/reactos",
-        "revision": null
+        "revision": "9425bc517909906e8299c99653e2558c618a48bd"
       },
       "license": {
-        "spdx": "GPL-2.0-or-later",
+        "spdx": "GPL-2.0",
         "redistribution": "verify_component_notices_and_build_artifact_terms"
       },
       "architectures": [
