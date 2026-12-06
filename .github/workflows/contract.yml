@@ -13,9 +13,15 @@ jobs:
   contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref }}
+      - name: Download tested source snapshot
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://api.github.com/repos/${REPOSITORY}/tarball/${REF_NAME}" \
+            | tar -xz --strip-components=1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
