@@ -14,9 +14,19 @@
         "spdx": "proprietary-or-distribution-specific",
         "redistribution": "respect_the_selected_windows_edition_and_media_terms"
       },
-      "architectures": ["amd64", "arm64"],
-      "image_formats": ["iso", "qcow2", "raw"],
-      "firmware": ["uefi", "bios"],
+      "architectures": [
+        "amd64",
+        "arm64"
+      ],
+      "image_formats": [
+        "iso",
+        "qcow2",
+        "raw"
+      ],
+      "firmware": [
+        "uefi",
+        "bios"
+      ],
       "status": "existing_external_target",
       "validation": "not_run"
     },
@@ -31,9 +41,19 @@
         "spdx": "GPL-2.0-or-later",
         "redistribution": "verify_component_notices_and_build_artifact_terms"
       },
-      "architectures": ["i386", "amd64"],
-      "image_formats": ["iso", "qcow2", "raw"],
-      "firmware": ["bios", "uefi"],
+      "architectures": [
+        "i386",
+        "amd64"
+      ],
+      "image_formats": [
+        "iso",
+        "qcow2",
+        "raw"
+      ],
+      "firmware": [
+        "bios",
+        "uefi"
+      ],
       "status": "planned",
       "validation": "not_run"
     },
@@ -41,16 +61,29 @@
       "id": "libernt",
       "name": "LiberNT",
       "source": {
-        "repository": "https://github.com/LiberNT/LiberNT",
-        "revision": null
+        "repository": "https://github.com/Interested-Deving-1896/LiberNT",
+        "revision": "46f8b852481bba886f302cbcc98bf74de98379e6",
+        "upstream_repository": "https://github.com/LiberNT/LiberNT"
       },
       "license": {
         "spdx": "GPL-3.0-only",
         "redistribution": "preserve_upstream_and_inherited_notices_and_review_trademarks"
       },
-      "architectures": ["amd64", "arm64", "riscv64", "i386"],
-      "image_formats": ["iso", "qcow2", "raw"],
-      "firmware": ["uefi", "bios"],
+      "architectures": [
+        "amd64",
+        "arm64",
+        "riscv64",
+        "i386"
+      ],
+      "image_formats": [
+        "iso",
+        "qcow2",
+        "raw"
+      ],
+      "firmware": [
+        "uefi",
+        "bios"
+      ],
       "status": "experimental",
       "validation": "not_run"
     }
