@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Inspect and validate ntlinux guest-target metadata without changing the host."""
+"""Inspect ntlinux target metadata and validate evidence without host side effects."""
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -16,17 +17,23 @@ REQUIRED_TARGET_FIELDS = {
 }
 ALLOWED_IDS = {"windows", "reactos", "libernt"}
 ALLOWED_STATUSES = {"existing_external_target", "planned", "experimental", "validated"}
+EVIDENCE_RESULTS = {"passed", "failed", "unsupported", "unknown", "not_run"}
+EVIDENCE_TEST_RESULTS = {"passed", "failed", "skipped", "not_run"}
 
 
 class ManifestError(ValueError):
     pass
 
 
-def load_manifest(path: Path = DEFAULT_MANIFEST) -> dict[str, Any]:
+def read_json(path: Path) -> Any:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ManifestError(str(exc)) from exc
+
+
+def load_manifest(path: Path = DEFAULT_MANIFEST) -> dict[str, Any]:
+    data = read_json(path)
     validate_manifest(data)
     return data
 
@@ -76,16 +83,94 @@ def validate_manifest(data: Any) -> None:
         raise ManifestError(f"target matrix must contain exactly: {', '.join(sorted(ALLOWED_IDS))}")
 
 
+def validate_evidence(data: Any) -> None:
+    required = {
+        "schema_version", "target_id", "result", "source", "guest",
+        "host", "tests", "captured_at", "limitations",
+    }
+    if not isinstance(data, dict):
+        raise ManifestError("evidence root must be an object")
+    missing = required - data.keys()
+    if missing:
+        raise ManifestError(f"evidence missing fields: {', '.join(sorted(missing))}")
+    if data["schema_version"] != 1:
+        raise ManifestError("evidence schema_version must be 1")
+    if data["target_id"] not in ALLOWED_IDS:
+        raise ManifestError("evidence target_id is not a supported stable ID")
+    result = data["result"]
+    if result not in EVIDENCE_RESULTS:
+        raise ManifestError("evidence result is not recognized")
+
+    source = data["source"]
+    if not isinstance(source, dict) or not all(
+        isinstance(source.get(key), str) and source[key].strip()
+        for key in ("repository", "revision")
+    ):
+        raise ManifestError("evidence source must include repository and immutable revision")
+    digest = source.get("artifact_sha256")
+    if digest is not None and (
+        not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+    ):
+        raise ManifestError("artifact_sha256 must be null or 64 lowercase hexadecimal characters")
+
+    for section, fields in (
+        ("guest", ("architecture", "image_format", "firmware")),
+        ("host", ("architecture", "incus_version", "qemu_version")),
+    ):
+        value = data[section]
+        if not isinstance(value, dict) or not all(
+            isinstance(value.get(field), str) and value[field].strip() for field in fields
+        ):
+            raise ManifestError(f"evidence {section} must include {', '.join(fields)}")
+
+    tests = data["tests"]
+    if not isinstance(tests, list):
+        raise ManifestError("evidence tests must be an array")
+    for index, test in enumerate(tests):
+        if not isinstance(test, dict) or not isinstance(test.get("name"), str) or not test["name"].strip():
+            raise ManifestError(f"evidence tests[{index}] must have a name")
+        if test.get("status") not in EVIDENCE_TEST_RESULTS:
+            raise ManifestError(f"evidence tests[{index}] has an invalid status")
+
+    limitations = data["limitations"]
+    if not isinstance(limitations, list) or not all(
+        isinstance(item, str) and item.strip() for item in limitations
+    ):
+        raise ManifestError("evidence limitations must be an array of non-empty strings")
+    if not isinstance(data["captured_at"], str) or not data["captured_at"].strip():
+        raise ManifestError("evidence captured_at must be a non-empty timestamp string")
+
+    if result == "passed":
+        if digest is None:
+            raise ManifestError("passed evidence requires an artifact SHA-256 digest")
+        if not tests or any(test["status"] != "passed" for test in tests):
+            raise ManifestError("passed evidence requires at least one passing test and no non-passing tests")
+        if limitations:
+            raise ManifestError("passed evidence cannot contain unresolved limitations")
+    elif result in {"unsupported", "unknown", "not_run"} and not limitations:
+        raise ManifestError(f"{result} evidence requires an explicit limitation or reason")
+    elif result == "failed" and not any(test["status"] == "failed" for test in tests):
+        raise ManifestError("failed evidence requires at least one failed test")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("validate", "list", "show"))
-    parser.add_argument("target", nargs="?")
+    parser.add_argument("command", choices=("validate", "list", "show", "validate-evidence"))
+    parser.add_argument("argument", nargs="?")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
+
     try:
+        if args.command == "validate-evidence":
+            if not args.argument:
+                parser.error("validate-evidence requires an evidence JSON path")
+            validate_evidence(read_json(Path(args.argument)))
+            print("valid: evidence structure and result invariants")
+            return 0
+
         manifest = load_manifest(args.manifest)
     except ManifestError as exc:
-        print(f"ntlinux: invalid manifest: {exc}", file=sys.stderr)
+        print(f"ntlinux: validation error: {exc}", file=sys.stderr)
         return 2
 
     targets = manifest["targets"]
@@ -97,10 +182,10 @@ def main() -> int:
             print(f"{target['id']}\t{target['status']}\t{target['name']}")
         return 0
     for target in targets:
-        if target["id"] == args.target:
+        if target["id"] == args.argument:
             print(json.dumps(target, indent=2, sort_keys=True))
             return 0
-    print(f"ntlinux: unknown target: {args.target}", file=sys.stderr)
+    print(f"ntlinux: unknown target: {args.argument}", file=sys.stderr)
     return 1
 
 
