@@ -1,2 +1,65 @@
 # ntlinux
-nt kernel as linux kernel module.
+
+**ntlinux** is the provider-neutral integration and orchestration layer for three
+independent NT-family guest operating systems:
+
+- **Windows** — existing external target; Windows behavior and licensing remain
+  edition/media-specific.
+- **ReactOS** — separate open-source guest target.
+- **LiberNT** — separate experimental guest target, sourced from
+  [LiberNT/LiberNT](https://github.com/LiberNT/LiberNT).
+
+These are separate kernels and operating-system distributions. ntlinux does not
+combine their kernels, imply driver or binary compatibility, or treat one target
+as another.
+
+## Current implementation
+
+The first implementation provides a machine-readable target contract and a
+read-only CLI:
+
+```sh
+python3 cli/ntlinux.py validate
+python3 cli/ntlinux.py list
+python3 cli/ntlinux.py show libernt
+python3 -m unittest discover -s tests -v
+```
+
+The contract records source provenance, immutable revision slots, licensing and
+redistribution policy, candidate architectures, image formats, firmware choices,
+and validation state. A null revision means that no immutable source revision
+has yet been pinned. Candidate architectures and firmware are inventory data,
+not claims of Incus/QEMU support.
+
+## Validation boundary
+
+All targets currently have **no ntlinux guest boot validation**. ReactOS and
+LiberNT must remain opt-in until pinned artifacts boot reproducibly in disposable
+Incus/QEMU guests. Start with amd64 after checking the host's actual QEMU/Incus
+capabilities. Keep unsupported and unknown states explicit.
+
+Never use a moving branch as a release pin. Record the exact upstream commit or
+official artifact digest before building or testing. LiberNT is GPL-3.0-only at
+the repository level; preserve inherited notices and separately review trademark
+and branding restrictions before redistribution. Do not publish modified builds
+under the upstream LiberNT name.
+
+## Kernel-module statement
+
+The original one-line description ("nt kernel as linux kernel module") is not a
+validated implementation specification. The current project scope is guest
+discovery, metadata, image orchestration, Incus/QEMU definitions, lifecycle
+coordination, compatibility probes, and evidence export. Any kernel-module
+approach requires a separate feasibility, architecture, security, and licensing
+design before implementation.
+
+## Planned stages
+
+1. Maintain and validate the target contract.
+2. Add per-target source pinning and artifact provenance.
+3. Define Incus/QEMU adapter interfaces and evidence schema.
+4. Add isolated ReactOS and LiberNT boot/install tests.
+5. Publish support claims only from reproducible test evidence.
+
+No credentials, privileged host operations, image publishing, or automatic guest
+downloads are performed by this initial CLI.
