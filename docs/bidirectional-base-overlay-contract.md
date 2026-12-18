@@ -57,4 +57,6 @@ For each direction and target, record the source and destination revisions, chan
 
 ## Implementation boundary
 
-This document defines the synchronization contract; it does not claim that a cross-repository synchronization daemon or central canonical engine is deployed. Until that engine is implemented and version-pinned, repository adapters must treat this policy as a review specification and must not perform automatic propagation.
+The canonical implementation is being developed in [FSA PR #1487](https://github.com/Interested-Deving-1896/fork-sync-all/pull/1487), currently at candidate head `c2720e56feea697af709915a454809d9d124d0b8`. That PR is still draft and unmerged; its implementation is therefore a review candidate, not a released or production-pinned dependency.
+
+The FSA implementation provides deterministic offline planning, evidence normalization, a dry-run-first GitHub candidate-PR adapter, read-only GitHub audit, and offline audit-record digest verification. These capabilities do not mean that a synchronization daemon is deployed, that authenticated evidence collection is enabled, or that cross-repository propagation has been authorized. Until FSA is reviewed, merged, versioned, and pinned by each consumer, this policy remains a review specification. No repository adapter may perform automatic propagation.
