@@ -45,7 +45,10 @@ def validate(data):
     if directions != expected_directions:
         errors.append("directions must use the proposal-only Base/Overlay routing contract")
     classes = data.get("classifications")
-    if not isinstance(classes, list) or set(classes) != CLASSIFICATIONS or len(classes) != len(CLASSIFICATIONS):
+    if (not isinstance(classes, list)
+            or any(not isinstance(item, str) for item in classes)
+            or set(classes) != CLASSIFICATIONS
+            or len(classes) != len(CLASSIFICATIONS)):
         errors.append("classifications must contain each supported classification exactly once")
     gates = data.get("gates")
     if not isinstance(gates, dict):
@@ -82,7 +85,7 @@ def validate(data):
             errors.append(prefix + " must be an object")
             continue
         oid = item.get("id")
-        if oid not in OVERLAYS:
+        if not isinstance(oid, str) or oid not in OVERLAYS:
             errors.append(prefix + ".id is not a supported NTLinux target")
         elif oid in seen:
             errors.append("duplicate overlay id: " + oid)
