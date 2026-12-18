@@ -1,6 +1,14 @@
 {
   "contract_version": 1,
   "engine": "bidirectional-base-overlay-sync",
+  "canonical_engine_reference": {
+    "repository": "Interested-Deving-1896/fork-sync-all",
+    "pull_request": 1487,
+    "candidate_head": "c2720e56feea697af709915a454809d9d124d0b8",
+    "status": "draft_unmerged",
+    "release_pin": null,
+    "production_enabled": false
+  },
   "family": "ntlinux",
   "mode": "proposal_only",
   "promotion": "pull_request_review_required",
