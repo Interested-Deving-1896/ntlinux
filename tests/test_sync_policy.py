@@ -44,6 +44,18 @@ class BidirectionalSyncPolicyTests(unittest.TestCase):
         candidate["canonical_engine_reference"]["release_pin"] = "v1.0.0"
         self.assertTrue(any("release_pin must remain null" in e for e in MODULE.validate(candidate)))
 
+    def test_malformed_classification_values_are_rejected_without_crashing(self):
+        candidate = copy.deepcopy(self.policy)
+        candidate["classifications"][0] = {"unexpected": "object"}
+        errors = MODULE.validate(candidate)
+        self.assertTrue(any("classifications must contain" in e for e in errors))
+
+    def test_malformed_overlay_id_values_are_rejected_without_crashing(self):
+        candidate = copy.deepcopy(self.policy)
+        candidate["overlays"][0]["id"] = ["windows"]
+        errors = MODULE.validate(candidate)
+        self.assertTrue(any("id is not a supported NTLinux target" in e for e in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
