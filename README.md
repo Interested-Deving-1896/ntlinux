@@ -69,6 +69,17 @@ No credentials, privileged host operations, image publishing, or automatic guest
 downloads are performed by this initial CLI.
 
 
+## Incus/QEMU host preflight
+
+A read-only preflight reports the presence and version of Incus and QEMU tools without creating guests or changing the host:
+
+```sh
+python3 cli/ntlinux_host_preflight.py
+python3 cli/ntlinux_host_preflight.py --json
+```
+
+See [the Incus/QEMU preflight and guest-validation boundary](docs/incus-qemu-host-preflight.md). Tool presence is not guest boot evidence; all target validation remains `not_run`.
+
 ## Shared overlay model
 
-NTLinux uses a common base contract with isolated Windows, ReactOS, and LiberNT overlays. The shared layer owns provenance, patch ordering, validation, and evidence conventions; it does not combine kernels or imply binary/driver compatibility. See [the Shared Overlay Engine contract](docs/shared-overlay-engine.md) and [the overlay manifest](overlays/manifest.json).
+NTLinux uses a common base contract with isolated Windows, ReactOS, and LiberNT overlays. The shared layer owns provenance, patch ordering, validation, and evidence conventions; it does not combine kernels or imply binary/driver compatibility. See [the Shared Overlay Engine contract](docs/shared-overlay-engine.md), [the bidirectional Base–Overlay synchronization contract](docs/bidirectional-base-overlay-contract.md), [the synchronization policy](overlays/sync-policy.json), and [the overlay manifest](overlays/manifest.json).
