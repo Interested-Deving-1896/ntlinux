@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "family": "ntlinux",
+  "ies": {"repository": "Interested-Deving-1896/Incus-Engine-Subsystem", "architecture_pr": 26, "architecture_status": "draft_unmerged", "runtime_contract_pr": 17, "image_test_contract_pr": 19},
+  "adapter_status": "contract_only",
+  "production_enabled": false,
+  "source_sync_owner": "Interested-Deving-1896/fork-sync-all",
+  "targets": {
+    "windows": {"ies_component": "windows-toolkit", "adapter": "ntlinux-windows", "validation": "not_run", "production_enabled": false},
+    "reactos": {"ies_component": "windows-toolkit", "adapter": "ntlinux-reactos", "availability": "independent_target_qualification_required", "validation": "not_run", "production_enabled": false},
+    "libernt": {"ies_component": "windows-toolkit", "adapter": "ntlinux-libernt", "availability": "independent_target_qualification_required", "validation": "not_run", "production_enabled": false}
+  }
+}
