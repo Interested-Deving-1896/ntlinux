@@ -18,7 +18,9 @@ COMMANDS = {
 }
 
 
-def inspect_command(name: str, argv: list[str], which=shutil.which, run=subprocess.run) -> dict[str, Any]:
+def inspect_command(name: str, argv: list[str], which=None, run=None) -> dict[str, Any]:
+    which = which or shutil.which
+    run = run or subprocess.run
     executable = argv[0]
     resolved = which(executable)
     if not resolved:
@@ -43,7 +45,9 @@ def inspect_command(name: str, argv: list[str], which=shutil.which, run=subproce
     }
 
 
-def collect_preflight(which=shutil.which, run=subprocess.run) -> dict[str, Any]:
+def collect_preflight(which=None, run=None) -> dict[str, Any]:
+    which = which or shutil.which
+    run = run or subprocess.run
     return {
         "schema_version": 1,
         "captured_at": datetime.now(timezone.utc).isoformat(),
